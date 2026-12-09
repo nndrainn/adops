@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AdOps Pulse — Исследование рутины в digital-агентстве</title>
+  <title>AdOps Pulse — Внутренний ресерч рутины в digital-агентстве</title>
   <!-- Шрифт Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +32,7 @@
     }
   </script>
   <style>
-    /* Стилизация ползунка калькулятора */
+    /* Кастомный слайдер */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -70,7 +70,7 @@
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased selection:bg-brand-100 selection:text-brand-700 min-h-screen flex flex-col">
 
-  <!-- Уведомление Toast -->
+  <!-- Всплывающее уведомление (Toast) -->
   <div id="toast" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
     <div class="bg-slate-900 text-white px-4 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-slate-700/80 max-w-md ml-auto">
       <span id="toast-icon" class="text-emerald-400 shrink-0">
@@ -80,586 +80,614 @@
     </div>
   </div>
 
-  <!-- ВЕРХНЯЯ НАВИГАЦИЯ -->
+  <!-- ШАПКА САЙТА + ПРОГРЕСС-БАР -->
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <!-- Логотип -->
-      <a href="#" onclick="switchView('survey'); return false;" class="flex items-center gap-2.5 group shrink-0">
+      <a href="#" onclick="resetToSurveyView(); return false;" class="flex items-center gap-2.5 group shrink-0">
         <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-sm shadow-brand-600/25 group-hover:bg-brand-700 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
           </svg>
         </div>
-        <span class="font-extrabold text-slate-900 tracking-tight text-base sm:text-lg">AdOps Pulse</span>
+        <div class="flex flex-col">
+          <span class="font-extrabold text-slate-900 tracking-tight text-base leading-none">AdOps Pulse</span>
+          <span class="text-[11px] font-medium text-slate-400 mt-1">Agency Efficiency Lab</span>
+        </div>
       </a>
 
-      <!-- Статус-бейдж и кнопка Кабинета автора -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-semibold">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>Подключено к Google Таблицам</span>
-        </div>
+      <!-- Правая часть: индикатор прогресса и скрытая кнопка Кабинета автора -->
+      <div class="flex items-center gap-3">
+        <span id="header-progress-label" class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">
+          Готовность: 15%
+        </span>
 
-        <button id="nav-back-btn" onclick="switchView('survey')" class="hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
-          ← К опросу
-        </button>
-
-        <button id="nav-author-btn" onclick="switchView('author')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200/80 transition active:scale-[0.98]">
-          <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        <!-- СКРЫТА ПО УМОЛЧАНИЮ: показывается только при ?admin=1 -->
+        <button id="author-cabinet-btn" type="button" onclick="openAuthorModal()" style="display: none;"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition active:scale-[0.98]">
+          <svg class="w-3.5 h-3.5 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
           </svg>
           <span>Кабинет автора</span>
         </button>
       </div>
     </div>
+
+    <!-- Линия прогресс-бара наверху экрана -->
+    <div class="w-full h-1 bg-slate-100 overflow-hidden">
+      <div id="top-progress-bar" class="h-full bg-brand-600 transition-all duration-300 ease-out" style="width: 15%;"></div>
+    </div>
   </header>
 
-  <!-- ========================================================= -->
-  <!-- ОСНОВНОЙ ЭКРАН ОПРОСНИКА (SURVEY VIEW)                     -->
-  <!-- ========================================================= -->
-  <main id="survey-view" class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 pt-7 sm:pt-10 pb-20">
+  <!-- ======================================================================= -->
+  <!-- ОСНОВНОЙ КОНТЕНТ: ЛЕНДИНГ И АНКЕТА                                      -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 pt-8 sm:pt-11 pb-20">
 
-    <!-- HERO SECTION -->
-    <section class="mb-8 sm:mb-10 space-y-4">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 border border-brand-100 text-brand-700 text-xs font-semibold">
-          ⏱ 2 минуты • Можно анонимно
-        </span>
-        <span class="md:hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-semibold">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          Google Таблицы активны
-        </span>
+    <!-- HERO-БЛОК -->
+    <section id="hero-section" class="mb-8 sm:mb-10 space-y-4">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-100 text-brand-700 text-xs sm:text-sm font-semibold">
+        <span>⚡ Внутренний ресерч • 90 секунд</span>
       </div>
 
-      <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-[1.18]">
-        Сколько часов в неделю у вас съедает <span class="text-brand-600">табличная рутина?</span>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-[1.16]">
+        Какие задачи в диджитале сжирают <span class="text-brand-600">больше всего времени и нервов?</span>
       </h1>
 
-      <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-        Короткий опрос среди коллег из digital-агентства. На основе ваших ответов я выберу самую болезненную задачу и соберу первый рабочий микро-инструмент, который снимет с нас ручную работу.
+      <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+        Цель этого короткого опроса — честно замерить, на какую рутину у нас уходит рабочая неделя, найти самую бесячую задачу медиапланнеров, аккаунтов и баеров и собрать под нее удобный мини-инструмент.
       </p>
     </section>
 
-    <!-- ФОРМА ОПРОСА -->
-    <form id="survey-form" onsubmit="handleSurveySubmit(event)" class="space-y-6">
+    <!-- АНКЕТА -->
+    <form id="survey-form" onsubmit="handleFormSubmit(event)" class="space-y-6">
 
-      <!-- CARD 1: Кто вы в команде? -->
+      <!-- БЛОК 1: Кто вы в агентстве -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-5">
         <div class="flex items-center gap-2.5">
           <span class="w-7 h-7 rounded-xl bg-brand-50 text-brand-600 font-bold text-xs flex items-center justify-center border border-brand-100">1</span>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Кто вы в команде? <span class="text-rose-500">*</span></h2>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Кто вы в агентстве? <span class="text-rose-500">*</span></h2>
         </div>
 
-        <!-- Роль -->
+        <!-- Выбор роли -->
         <div class="space-y-2.5">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Ваша роль</label>
-          <div class="flex flex-wrap gap-2" id="role-pills">
-            <!-- Рендерится из JS -->
-          </div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Ваша основная роль</label>
+          <div id="roles-container" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- Опыт -->
+        <!-- Выбор грейда -->
         <div class="space-y-2.5 pt-1">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Опыт в digital</label>
-          <div class="flex flex-wrap gap-2" id="exp-pills">
-            <!-- Рендерится из JS -->
-          </div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Грейд</label>
+          <div id="grades-container" class="flex flex-wrap gap-2"></div>
         </div>
       </section>
 
-      <!-- CARD 2: Какие рутинные процессы отнимают больше всего времени? -->
+      <!-- БЛОК 2: Главные пожиратели времени (до 3 вариантов) -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-xl bg-brand-50 text-brand-600 font-bold text-xs flex items-center justify-center border border-brand-100">2</span>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Какие рутинные процессы отнимают больше всего времени? <span class="text-rose-500">*</span></h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Главные пожиратели времени <span class="text-rose-500">*</span></h2>
           </div>
-          <span id="pains-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+          <span id="pains-counter-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">
             Выбрано: 0 / 3
           </span>
         </div>
 
-        <p class="text-xs sm:text-sm text-slate-500">Отметьте до 3 самых трудоемких задач.</p>
+        <p class="text-xs sm:text-sm text-slate-500">
+          Выберите до 3 процессов, которые отнимают больше всего сил и времени. Первый выбранный вариант получит статус <strong>«Боль №1»</strong>.
+        </p>
 
-        <div id="pains-list" class="space-y-2.5">
-          <!-- Карточки задач рендерятся из JS -->
-        </div>
-
-        <div class="pt-1">
-          <input type="text" id="custom-pain-input" placeholder="Другая задача (если нет в списке)..." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15 transition">
-        </div>
+        <div id="pains-container" class="space-y-2.5"></div>
       </section>
 
-      <!-- CARD 3: Интерактивный калькулятор потерь времени -->
+      <!-- БЛОК 3: Интерактивный калькулятор потерь времени -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-5">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-xl bg-brand-50 text-brand-600 font-bold text-xs flex items-center justify-center border border-brand-100">3</span>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Сколько часов в неделю уходит на эту рутину?</h2>
-          </div>
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-xl bg-brand-50 text-brand-600 font-bold text-xs flex items-center justify-center border border-brand-100">3</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Сколько часов в неделю уходит на рутину вместо стратегии и оптимизации?</h2>
         </div>
 
         <!-- Слайдер -->
         <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80 space-y-4">
-          <div class="flex items-baseline justify-between">
-            <span class="text-xs font-semibold text-slate-500">Передвиньте ползунок:</span>
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-500">Двигайте ползунок (шаг 0.5 ч):</span>
             <div class="flex items-baseline gap-1.5">
-              <span id="calc-hours-display" class="text-3xl sm:text-4xl font-extrabold text-brand-600">6</span>
-              <span id="calc-hours-unit" class="text-sm font-semibold text-slate-600">часов / нед</span>
+              <span id="slider-hours-val" class="text-3xl sm:text-4xl font-extrabold text-brand-600">6</span>
+              <span id="slider-hours-unit" class="text-sm font-semibold text-slate-600">часов / нед</span>
             </div>
           </div>
 
-          <input type="range" id="hours-slider" min="1" max="25" step="1" value="6" class="w-full" oninput="updateTimeCalculator(this.value)">
+          <input type="range" id="routine-hours-slider" min="1" max="25" step="0.5" value="6" class="w-full" oninput="updateTimeCalculator(this.value)">
 
           <div class="flex justify-between text-[11px] font-semibold text-slate-400 px-0.5">
             <span>1 ч</span>
-            <span>5 ч</span>
-            <span>10 ч</span>
-            <span>15 ч</span>
-            <span>20 ч</span>
+            <span>6 ч</span>
+            <span>12 ч</span>
+            <span>18 ч</span>
             <span>25 ч</span>
           </div>
         </div>
 
-        <!-- Динамические карточки метрик -->
+        <!-- Живые карточки расчета потерь -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="p-4 rounded-xl bg-brand-50/70 border border-brand-100">
             <div class="text-xs font-semibold text-brand-700/80">В месяц</div>
-            <div id="calc-monthly" class="text-xl sm:text-2xl font-extrabold text-brand-700 mt-0.5">26 ч</div>
-            <div class="text-[11px] text-brand-600/80 mt-0.5">на ручные операции</div>
+            <div id="calc-month-hours" class="text-xl sm:text-2xl font-extrabold text-brand-700 mt-1">26 ч</div>
+            <div class="text-[11px] text-brand-600/80 mt-0.5">уходит на механику</div>
           </div>
 
           <div class="p-4 rounded-xl bg-emerald-50/80 border border-emerald-100">
-            <div class="text-xs font-semibold text-emerald-700/80">Потери за год</div>
-            <div id="calc-annual-days" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-0.5">38 дней</div>
-            <div class="text-[11px] text-emerald-600/80 mt-0.5">полных 8-часовых смен</div>
+            <div class="text-xs font-semibold text-emerald-700/80">Рабочих дней в год</div>
+            <div id="calc-year-days" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">36 дней</div>
+            <div class="text-[11px] text-emerald-600/80 mt-0.5">смен по 8 часов</div>
           </div>
 
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col justify-center">
-            <div class="text-xs font-semibold text-slate-400">Масштаб</div>
-            <div id="calc-comparison" class="text-xs sm:text-sm font-bold text-slate-800 mt-1 leading-snug">
-              Почти два полноценных рабочих отпуска в год уходят в Excel
-            </div>
+          <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200/70">
+            <div class="text-xs font-semibold text-amber-800/80">Условная стоимость в год</div>
+            <div id="calc-year-cost" class="text-xl sm:text-2xl font-extrabold text-amber-800 mt-1">~432 000 ₽</div>
+            <div class="text-[11px] text-amber-700/80 mt-0.5">при ставке 1 500 ₽/ч</div>
           </div>
         </div>
       </section>
 
-      <!-- CARD 4: Где чаще всего случаются ошибки и стресс? -->
+      <!-- БЛОК 4: Цена ошибки и стресс (шкала от 1 до 5) -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-4">
         <div class="flex items-center gap-2.5">
           <span class="w-7 h-7 rounded-xl bg-brand-50 text-brand-600 font-bold text-xs flex items-center justify-center border border-brand-100">4</span>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Где чаще всего случаются ошибки и стресс?</h2>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Цена ошибки и уровень стресса</h2>
         </div>
 
-        <div id="stress-list" class="space-y-2.5">
-          <!-- Радио-карточки рендерятся из JS -->
-        </div>
+        <p class="text-xs sm:text-sm text-slate-500">
+          Насколько критична случайная ошибка из-за человеческого фактора в этих задачах?
+        </p>
+
+        <div id="stress-scale-container" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5"></div>
       </section>
 
-      <!-- CARD 5: «Волшебная кнопка» -->
+      <!-- БЛОК 5: «Волшебная кнопка» -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-4">
         <div class="flex items-center gap-2.5">
           <span class="w-7 h-7 rounded-xl bg-brand-50 text-brand-600 font-bold text-xs flex items-center justify-center border border-brand-100">5</span>
           <h2 class="text-base sm:text-lg font-bold text-slate-900">«Волшебная кнопка»</h2>
         </div>
 
-        <p class="text-xs sm:text-sm text-slate-600">
-          Если бы завтра появилась одна простая кнопка, которая берет на себя одну вашу задачу, что бы она делала?
-        </p>
+        <label for="magic-button-input" class="block text-xs sm:text-sm text-slate-600">
+          Если бы одну рабочую задачу можно было сделать одной кнопкой — что бы она делала?
+        </label>
 
-        <!-- Быстрые чипсы-подсказки -->
-        <div class="flex flex-wrap gap-2" id="magic-chips">
-          <!-- Рендерится из JS -->
-        </div>
-
-        <textarea id="magic-button-text" rows="3" placeholder="Опишите своими словами или выберите идею выше и дополните..." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15 transition resize-none"></textarea>
+        <textarea id="magic-button-input" rows="3" oninput="recalculateProgress()"
+          placeholder="Например: загружаю медиаплан в Excel, нажимаю кнопку — система сама проверяет все UTM-метки, редиректы, пиксели и подсвечивает битые ссылки..."
+          class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15 transition resize-none"></textarea>
       </section>
 
-      <!-- CARD 6: Хотите первыми протестировать прототип? -->
+      <!-- БЛОК 6: Бета-тест прототипа (опционально) -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-4">
-        <div class="flex items-center gap-2.5">
-          <span class="w-7 h-7 rounded-xl bg-brand-50 text-brand-600 font-bold text-xs flex items-center justify-center border border-brand-100">6</span>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Хотите первыми протестировать прототип?</h2>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-brand-50 text-brand-600 font-bold text-xs flex items-center justify-center border border-brand-100">6</span>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Бета-тест прототипа</h2>
+          </div>
+          <span class="text-xs font-medium text-slate-400">Опционально</span>
         </div>
 
-        <div id="beta-list" class="space-y-2.5">
-          <!-- Варианты бета-теста рендерятся из JS -->
-        </div>
+        <label class="flex items-start sm:items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-brand-300 cursor-pointer transition select-none">
+          <input type="checkbox" id="beta-opt-in-checkbox" onchange="toggleBetaContactField(this.checked); recalculateProgress();"
+            class="w-4 h-4 mt-0.5 sm:mt-0 rounded text-brand-600 border-slate-300 focus:ring-brand-500">
+          <span class="text-sm font-semibold text-slate-800">Хочу первым пощупать прототип и дать фидбек</span>
+        </label>
 
-        <div class="pt-1">
-          <label for="telegram-contact" class="block text-xs font-semibold text-slate-500 mb-1.5">Ваш Telegram (@username) или имя (необязательно)</label>
-          <input type="text" id="telegram-contact" placeholder="@username или Имя" class="w-full sm:w-80 px-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15 transition">
+        <div id="beta-contact-wrapper" class="hidden pt-1">
+          <label for="beta-contact-input" class="block text-xs font-semibold text-slate-500 mb-1.5">
+            Ник в Telegram (@username) или рабочая почта (можно оставить пустым, если хотите полную анонимность)
+          </label>
+          <input type="text" id="beta-contact-input" oninput="recalculateProgress()" placeholder="@username или name@agency.ru"
+            class="w-full sm:w-96 px-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15 transition">
         </div>
       </section>
 
-      <!-- Баннер валидации -->
-      <div id="validation-banner" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium flex items-center gap-2.5">
-        <svg class="w-5 h-5 shrink-0 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span id="validation-text">Пожалуйста, выберите вашу роль и хотя бы одну рутинную задачу.</span>
+      <!-- Сообщение об ошибке валидации -->
+      <div id="form-validation-alert" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium flex items-center gap-2.5">
+        <svg class="w-5 h-5 shrink-0 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>Пожалуйста, укажите вашу роль (блок 1) и выберите хотя бы одного пожирателя времени (блок 2).</span>
       </div>
 
       <!-- КНОПКА ОТПРАВКИ -->
-      <div class="pt-2">
-        <button type="submit" id="submit-btn" class="w-full py-4 px-6 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-base shadow-lg shadow-brand-600/25 transition active:scale-[0.99] flex items-center justify-center gap-2.5">
-          <span id="submit-btn-text">Отправить ответы</span>
-          <svg id="submit-btn-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+      <div class="pt-1">
+        <button type="submit" id="submit-survey-btn"
+          class="w-full py-4 px-6 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-base shadow-lg shadow-brand-600/25 transition active:scale-[0.99] flex items-center justify-center gap-2.5">
+          <span id="submit-btn-label">Отправить ответы</span>
+          <svg id="submit-btn-arrow" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+          </svg>
           <svg id="submit-btn-spinner" class="hidden w-5 h-5 animate-spin text-white" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
         </button>
+        <p class="text-center text-xs text-slate-400 mt-3">Опрос можно пройти полностью анонимно • Занимает меньше 2 минут</p>
       </div>
 
     </form>
 
-    <!-- ========================================================= -->
-    <!-- ЭКРАН БЛАГОДАРНОСТИ (THANK YOU VIEW)                      -->
-    <!-- ========================================================= -->
-    <section id="thank-you-view" class="hidden bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-10 shadow-sm text-center space-y-6">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-bold">
-        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-        <span>Ответ записан в Google Таблицу!</span>
+    <!-- ===================================================================== -->
+    <!-- ЭКРАН БЛАГОДАРНОСТИ ПОСЛЕ ОТПРАВКИ                                    -->
+    <!-- ===================================================================== -->
+    <section id="thank-you-section" class="hidden bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-10 shadow-sm text-center space-y-6">
+      <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center mx-auto">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+        </svg>
       </div>
 
       <div class="space-y-2 max-w-lg mx-auto">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Спасибо за участие 🙌</h2>
+        <div id="sync-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Статус: Отправлено в таблицу исследования</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 pt-1">Спасибо! Ответ записан</h2>
         <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-          Твой ответ поможет выбрать самую полезную автоматизацию для нашей команды. Как только соберем статистику — поделюсь итогами и покажу прототип.
+          Твой голос поможет выбрать самый полезный инструмент для команды. Как только соберем общую картину по агентству — поделюсь результатами.
         </p>
       </div>
 
-      <!-- Персональная сводка потерь времени -->
-      <div id="ty-summary-card" class="max-w-lg mx-auto bg-slate-50 rounded-2xl p-5 border border-slate-200/80 text-left space-y-3 text-sm">
-        <!-- Заполняется из JS -->
-      </div>
+      <!-- Карточка-резюме ответа -->
+      <div id="thank-you-summary" class="max-w-lg mx-auto bg-slate-50 rounded-2xl p-5 border border-slate-200/80 text-left space-y-3 text-sm"></div>
 
+      <!-- Кнопки действий -->
       <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-        <button type="button" onclick="copyBackupTelegramText()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition active:scale-[0.98]">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
-          <span>Скопировать сводку для Telegram</span>
+        <button type="button" onclick="copyTelegramSummary()"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition active:scale-[0.98]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+          </svg>
+          <span>Скопировать текст ответа для Telegram</span>
         </button>
 
-        <button type="button" onclick="resetFormForNewResponse()" class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-200 transition">
-          Отправить еще один ответ
+        <button type="button" onclick="resetSurveyForm()"
+          class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-200 transition">
+          Заполнить еще раз
         </button>
       </div>
     </section>
 
   </main>
 
-  <!-- ========================================================= -->
-  <!-- КАБИНЕТ АВТОРА (AUTHOR DASHBOARD VIEW)                    -->
-  <!-- ========================================================= -->
-  <section id="author-view" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-8 pb-24 space-y-7">
+  <!-- ======================================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО: КАБИНЕТ АВТОРА (ДОСТУПНО ТОЛЬКО ПРИ ?admin=1)           -->
+  <!-- ======================================================================= -->
+  <div id="author-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <div class="min-h-screen px-3 sm:px-6 py-6 sm:py-10 flex items-start justify-center">
+      <div class="bg-slate-50 w-full max-w-5xl rounded-3xl border border-slate-200 shadow-2xl overflow-hidden my-auto">
 
-    <!-- Шапка Кабинета автора и управление Webhook -->
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Панель управления исследованием</span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">Кабинет автора</h1>
+        <!-- Шапка модального окна -->
+        <div class="bg-white px-5 sm:px-8 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-600">
+              <span>Private Author Mode (?admin=1)</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Кабинет автора — Аналитика AdOps Pulse</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Тумблер Демо-данных (8 коллег) -->
+            <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 cursor-pointer select-none">
+              <input type="checkbox" id="admin-demo-toggle" onchange="toggleAdminDemo(this.checked)" class="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-500">
+              <span class="text-xs sm:text-sm font-semibold text-slate-700">Демо-данные (8 коллег)</span>
+            </label>
+
+            <button type="button" onclick="closeAuthorModal()"
+              class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition" aria-label="Закрыть">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Тумблер Демо-данных -->
-          <label class="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
-            <input type="checkbox" id="demo-data-toggle" onchange="handleDemoToggle(this.checked)" class="w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-500">
-            <span class="text-xs sm:text-sm font-semibold text-slate-700">Демо-данные (8 коллег)</span>
-          </label>
+        <!-- Контент Кабинета автора -->
+        <div class="p-5 sm:p-8 space-y-6">
 
-          <button type="button" onclick="downloadCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            <span>Скачать CSV</span>
-          </button>
-        </div>
-      </div>
+          <!-- Панель проверки Webhook и экспорта -->
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Интеграция Google Apps Script</div>
+              <div id="webhook-test-status" class="text-xs sm:text-sm font-medium text-slate-600">
+                Endpoint привязан. Нажмите кнопку справа, чтобы записать тестовую строку в таблицу.
+              </div>
+            </div>
 
-      <!-- Настройка и проверка Google Apps Script Webhook -->
-      <div class="pt-4 border-t border-slate-100 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <label for="webhook-input" class="text-xs font-bold uppercase tracking-wider text-slate-500">Активный Google Apps Script Webhook URL</label>
-          <button type="button" onclick="resetWebhookToDefault()" class="text-xs font-semibold text-brand-600 hover:underline">Сбросить на вшитый по умолчанию</button>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button type="button" id="webhook-test-btn" onclick="sendTestRowToWebhook()"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                <span>Проверить связь (отправить тест)</span>
+              </button>
+
+              <button type="button" onclick="exportDashboardCSV()"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                <span>Скачать CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI-карточки -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs">
+              <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Всего ответов</div>
+              <div id="kpi-total-responses" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5">0</div>
+              <div id="kpi-source-caption" class="text-xs text-slate-500 mt-1">Локальные + демо</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs">
+              <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Средние потери</div>
+              <div id="kpi-avg-weekly-hours" class="text-2xl sm:text-3xl font-extrabold text-brand-600 mt-1.5">0 ч/нед</div>
+              <div class="text-xs text-slate-500 mt-1">на одного сотрудника</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs">
+              <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Суммарно дней в год</div>
+              <div id="kpi-total-year-days" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1.5">0 дн.</div>
+              <div class="text-xs text-slate-500 mt-1">по всей выборке</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs">
+              <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Желающих в бета-тест</div>
+              <div id="kpi-beta-testers" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5">0 чел.</div>
+              <div class="text-xs text-emerald-600 font-medium mt-1">готовы тестировать MVP</div>
+            </div>
+          </div>
+
+          <!-- Визуальный рейтинг болей -->
+          <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">Визуальный рейтинг болей</h3>
+              <span class="text-xs text-slate-400">Отсортировано по взвешенному индексу (Боль №1 = 1.5x, #2–3 = 1.0x)</span>
+            </div>
+            <div id="admin-pains-ranking" class="space-y-4 pt-1"></div>
+          </div>
+
+          <!-- Идеи «Волшебной кнопки» и Контакты бета-тестеров -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-3.5">
+              <h3 class="text-base font-bold text-slate-900">💡 Идеи из блока «Волшебная кнопка»</h3>
+              <div id="admin-magic-ideas" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-3.5">
+              <h3 class="text-base font-bold text-slate-900">🚀 Контакты бета-тестеров</h3>
+              <div id="admin-beta-contacts" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
         </div>
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <input type="url" id="webhook-input" onchange="saveCustomWebhook(this.value)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-700 font-mono focus:outline-none focus:bg-white focus:border-brand-600">
-          <button type="button" id="test-webhook-btn" onclick="sendTestWebhookRow()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-            <span>Проверить связь (отправить тест)</span>
-          </button>
-        </div>
-        <p id="webhook-status-note" class="text-xs text-slate-500">
-          Все ответы автоматически отправляются в привязанную Google Таблицу. Нажмите «Проверить связь», чтобы записать тестовую строку.
-        </p>
       </div>
     </div>
-
-    <!-- KPI КАРТОЧКИ -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs">
-        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Всего ответов</div>
-        <div id="dash-kpi-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5">0</div>
-        <div id="dash-kpi-source" class="text-xs text-slate-500 mt-1">Локальные + демо</div>
-      </div>
-
-      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs">
-        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Средние потери</div>
-        <div id="dash-kpi-avg-hours" class="text-2xl sm:text-3xl font-extrabold text-brand-600 mt-1.5">0 ч/нед</div>
-        <div class="text-xs text-slate-500 mt-1">на одного специалиста</div>
-      </div>
-
-      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs">
-        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Потенциал экономии</div>
-        <div id="dash-kpi-days" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1.5">0 дн/год</div>
-        <div class="text-xs text-slate-500 mt-1">суммарно по выборке</div>
-      </div>
-
-      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs">
-        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Готовы к бета-тесту</div>
-        <div id="dash-kpi-beta" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5">0 чел.</div>
-        <div class="text-xs text-emerald-600 font-medium mt-1">ждут первый прототип</div>
-      </div>
-    </div>
-
-    <!-- ГРАФИК РЕЙТИНГА РУТИННЫХ ЗАДАЧ -->
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-        <h3 class="text-base sm:text-lg font-bold text-slate-900">Рейтинг рутинных процессов (по голосам и часам)</h3>
-        <span class="text-xs text-slate-400">Отсортировано по частоте упоминаний</span>
-      </div>
-      <div id="dash-pains-chart" class="space-y-4 pt-1">
-        <!-- Рендерится из JS -->
-      </div>
-    </div>
-
-    <!-- ИДЕИ «ВОЛШЕБНОЙ КНОПКИ» И СПИСОК БЕТА-ТЕСТЕРОВ -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
-        <h3 class="text-base font-bold text-slate-900">💡 Идеи «Волшебной кнопки» от коллег</h3>
-        <div id="dash-magic-list" class="space-y-3 max-h-96 overflow-y-auto pr-1">
-          <!-- Рендерится из JS -->
-        </div>
-      </div>
-
-      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
-        <h3 class="text-base font-bold text-slate-900">🚀 Контакты бета-тестеров</h3>
-        <div id="dash-beta-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-          <!-- Рендерится из JS -->
-        </div>
-      </div>
-    </div>
-
-  </section>
+  </div>
 
   <script>
     // =========================================================================
-    // ВШИТЫЙ ENDPOINT GOOGLE APPS SCRIPT WEB APP
+    // 1. ЖЕСТКО ПРОПИСАННЫЙ ENDPOINT GOOGLE APPS SCRIPT
     // =========================================================================
-    const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyoLQYso2axPwK8GoNpMIicX8l6JPfmH35IOY0iSwSMH9yMFIE7_Jglrl9h3fFfH_SJaw/exec";
+    const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyoLQYso2axPwK8GoNpMIicX8l6JPfmH35IOY0iSwSMH9yMFIE7_Jglrl9h3fFfH_SJaw/exec";
 
-    const LS_RESPONSES_KEY = "adops_pulse_local_responses_v2";
-    const LS_WEBHOOK_KEY = "adops_pulse_webhook_override_v2";
-    const LS_DEMO_PREF_KEY = "adops_pulse_demo_pref_v2";
+    const LOCAL_STORAGE_KEY = "adops_pulse_responses_v3";
+    const DEMO_TOGGLE_KEY = "adops_pulse_demo_enabled_v3";
+    const HOURLY_RATE_RUB = 1500; // Условная ставка специалиста для расчета стоимости потерь в год
+    const WORK_WEEKS_PER_YEAR = 48;
 
-    // Справочники вопросов
+    // =========================================================================
+    // 2. СПРАВОЧНИКИ ДАННЫХ АНКЕТЫ
+    // =========================================================================
     const ROLES = [
       "Медиапланнер",
-      "Медиабайер / Трафик-менеджер",
-      "Аккаунт / Проджект-менеджер",
-      "Тимлид / Руководитель группы",
+      "Аккаунт-менеджер",
+      "Трафик-менеджер / Баер",
+      "Руководитель группы / Тимлид",
       "Аналитик / AdOps",
       "Другое"
     ];
 
-    const EXPERIENCES = [
-      "До 1 года",
-      "1–3 года",
-      "3–5 лет",
-      "5+ лет"
+    const GRADES = [
+      "Junior",
+      "Middle",
+      "Senior",
+      "Lead / Head"
     ];
 
-    const PAINS = [
-      "Сборка и пересчет медиапланов (сплиты, охваты, частоты в Excel/Sheets)",
-      "Контроль пейсинга (темпа открутки бюджетов и дневных лимитов)",
-      "Генерация, проверка и валидация UTM-меток и нейминга",
-      "Сбор данных из кабинетов и сведение регулярных отчетов",
-      "Сбор скриншотов креативов, проверка ссылок и посадочных перед стартом",
-      "Сверка закрывающих документов, актов, счетов и бюджетов",
-      "Подготовка клиентских презентаций и слайдов со скриншотами"
+    const TIME_EATERS = [
+      "Сборка и бесконечный пересчет медиапланов / сплитов в Excel и Google Sheets",
+      "Ручной контроль пейсинга бюджетов и остатков по рекламным кабинетам",
+      "Генерация, проверка и чистка UTM-меток и нейминга",
+      "Сбор данных и верстка еженедельных/месячных отчетов и слайдов для клиента",
+      "Сбор скриншотов креативов и доказательств размещения (proof-of-posting)",
+      "Проверка ссылок, пикселей, редиректов и статусов модерации перед запуском",
+      "Сверка актов, закрывающих документов и факт-расходов по площадкам"
     ];
 
-    const STRESS_FACTORS = [
-      "Ручной перенос цифр между таблицами и кабинетами",
-      "Опечатки в UTM-метках / ссылках / нейминге",
-      "Срочные пересчеты медиаплана «на вчера»",
-      "Риск перекрута или недокрута дневного бюджета",
-      "Рутинная верстка отчетов перед созвоном"
+    const STRESS_LEVELS = [
+      { score: 1, title: "1 — Мелочь", desc: "Легко поправить за пару минут" },
+      { score: 2, title: "2 — Неприятно", desc: "Отнимает время на переделку" },
+      { score: 3, title: "3 — Средний риск", desc: "Придется объясняться с тимлидом" },
+      { score: 4, title: "4 — Высокий стресс", desc: "Риск срыва дедлайна или KPI" },
+      { score: 5, title: "5 — Критично", desc: "Одна опечатка стоит денег или репутации перед клиентом" }
     ];
 
-    const MAGIC_CHIPS = [
-      "Авто-проверка всех UTM и ссылок перед запуском",
-      "Симулятор сплита бюджета с кривыми охвата",
-      "Алерт в Telegram при отклонении пейсинга >15%",
-      "Автосборка слайдов еженедельного отчета"
-    ];
-
-    const BETA_OPTIONS = [
-      "Да, скиньте прототип первым — потыкаю и дам фидбек",
-      "Интересно посмотреть на итоговую аналитику опроса",
-      "Просто помог с ответами"
-    ];
-
-    // Демо-набор из 8 реалистичных ответов коллег
+    // Демо-данные 8 коллег для предпросмотра аналитики в Кабинете автора
     const DEMO_RESPONSES = [
       {
-        timestamp: "2026-12-08 10:15:00",
+        timestamp: "2026-12-08 10:14:22",
         role: "Медиапланнер",
-        experience: "3–5 лет",
-        top_pains: "Сборка и пересчет медиапланов (сплиты, охваты, частоты в Excel/Sheets); Подготовка клиентских презентаций и слайдов со скриншотами",
-        custom_pain: "",
-        hours_per_week: 9,
-        annual_days_lost: 56,
-        stress_factor: "Срочные пересчеты медиаплана «на вчера»",
-        magic_button: "Симулятор сплита бюджета с кривыми охвата: двигаешь ползунки каналов и сразу видишь прогноз охватов и CPA без поломки формул.",
-        beta_opt_in: "Да, скиньте прототип первым — потыкаю и дам фидбек",
-        telegram_contact: "@alex_mediaplan"
+        grade: "Senior",
+        pains: [TIME_EATERS[0], TIME_EATERS[3], TIME_EATERS[5]],
+        top_pain: TIME_EATERS[0],
+        hours_per_week: 9.5,
+        month_hours: 41,
+        year_days: 57,
+        year_cost_rub: 684000,
+        stress_score: 5,
+        magic_button: "Загружаешь бриф или текущий МП — двигаешь бюджеты ползунками, а система сама пересчитывает сплиты, охватные кривые и выгружает чистый клиентский шаблон.",
+        beta_opt_in: true,
+        contact: "@alex_planner"
       },
       {
-        timestamp: "2026-12-08 11:05:12",
-        role: "Медиабайер / Трафик-менеджер",
-        experience: "1–3 года",
-        top_pains: "Контроль пейсинга (темпа открутки бюджетов и дневных лимитов); Генерация, проверка и валидация UTM-меток и нейминга",
-        custom_pain: "",
+        timestamp: "2026-12-08 11:02:10",
+        role: "Трафик-менеджер / Баер",
+        grade: "Middle",
+        pains: [TIME_EATERS[1], TIME_EATERS[2], TIME_EATERS[5]],
+        top_pain: TIME_EATERS[1],
         hours_per_week: 7,
-        annual_days_lost: 44,
-        stress_factor: "Риск перекрута или недокрута дневного бюджета",
-        magic_button: "Алерт в Telegram при отклонении пейсинга >15% утром и вечером по всем активным кабинетам.",
-        beta_opt_in: "Да, скиньте прототип первым — потыкаю и дам фидбек",
-        telegram_contact: "@maria_traffic"
+        month_hours: 30,
+        year_days: 42,
+        year_cost_rub: 504000,
+        stress_score: 5,
+        magic_button: "Утренний светофор по пейсингу всех кабинетов в Telegram: сразу подсвечивает, где бюджет недокручивается или вот-вот улетит в перекрут.",
+        beta_opt_in: true,
+        contact: "@maria_ads"
       },
       {
-        timestamp: "2026-12-08 12:30:45",
-        role: "Аккаунт / Проджект-менеджер",
-        experience: "3–5 лет",
-        top_pains: "Подготовка клиентских презентаций и слайдов со скриншотами; Сверка закрывающих документов, актов, счетов и бюджетов",
-        custom_pain: "",
-        hours_per_week: 8,
-        annual_days_lost: 50,
-        stress_factor: "Рутинная верстка отчетов перед созвоном",
-        magic_button: "Автосборка слайдов еженедельного отчета из Google Таблицы в едином шаблоне агентства.",
-        beta_opt_in: "Да, скиньте прототип первым — потыкаю и дам фидбек",
-        telegram_contact: "@elena_pm"
+        timestamp: "2026-12-08 12:18:45",
+        role: "Аккаунт-менеджер",
+        grade: "Middle",
+        pains: [TIME_EATERS[3], TIME_EATERS[4], TIME_EATERS[6]],
+        top_pain: TIME_EATERS[3],
+        hours_per_week: 8.5,
+        month_hours: 37,
+        year_days: 51,
+        year_cost_rub: 612000,
+        stress_score: 4,
+        magic_button: "Автосборка еженедельных слайдов отчета со скриншотами креативов прямо из Google Таблицы без ручной верстки по пятницам.",
+        beta_opt_in: true,
+        contact: "@elena_account"
       },
       {
-        timestamp: "2026-12-08 14:10:00",
+        timestamp: "2026-12-08 13:45:00",
         role: "Медиапланнер",
-        experience: "1–3 года",
-        top_pains: "Сборка и пересчет медиапланов (сплиты, охваты, частоты в Excel/Sheets); Генерация, проверка и валидация UTM-меток и нейминга; Сбор данных из кабинетов и сведение регулярных отчетов",
-        custom_pain: "",
+        grade: "Middle",
+        pains: [TIME_EATERS[0], TIME_EATERS[2]],
+        top_pain: TIME_EATERS[0],
         hours_per_week: 11,
-        annual_days_lost: 69,
-        stress_factor: "Срочные пересчеты медиаплана «на вчера»",
-        magic_button: "Быстрый генератор медиаплана по брифу + авто-нарезка UTM-меток под каждую строчку.",
-        beta_opt_in: "Да, скиньте прототип первым — потыкаю и дам фидбек",
-        telegram_contact: "@dmitry_digital"
+        month_hours: 48,
+        year_days: 66,
+        year_cost_rub: 792000,
+        stress_score: 5,
+        magic_button: "Кнопка «Пересчитать сплит под новый бюджет»: меняешь итоговую сумму на -15%, и все форматы пересчитываются без поломки формул.",
+        beta_opt_in: true,
+        contact: "@dmitry_mp"
       },
       {
-        timestamp: "2026-12-08 15:22:18",
-        role: "Тимлид / Руководитель группы",
-        experience: "5+ лет",
-        top_pains: "Контроль пейсинга (темпа открутки бюджетов и дневных лимитов); Сборка и пересчет медиапланов (сплиты, охваты, частоты в Excel/Sheets)",
-        custom_pain: "",
-        hours_per_week: 6,
-        annual_days_lost: 38,
-        stress_factor: "Риск перекрута или недокрута дневного бюджета",
-        magic_button: "Сводный дашборд-светофор по всем клиентам группы, где видно кто недокручивает бюджет на сегодня.",
-        beta_opt_in: "Да, скиньте прототип первым — потыкаю и дам фидбек",
-        telegram_contact: "@ivan_head"
+        timestamp: "2026-12-08 15:10:33",
+        role: "Руководитель группы / Тимлид",
+        grade: "Lead / Head",
+        pains: [TIME_EATERS[1], TIME_EATERS[0], TIME_EATERS[6]],
+        top_pain: TIME_EATERS[1],
+        hours_per_week: 6.5,
+        month_hours: 28,
+        year_days: 39,
+        year_cost_rub: 468000,
+        stress_score: 5,
+        magic_button: "Единый дашборд контроля открутки и остатков по всем проектам группы с прогнозом до конца месяца.",
+        beta_opt_in: true,
+        contact: "@ivan_head"
       },
       {
-        timestamp: "2026-12-08 16:40:00",
+        timestamp: "2026-12-08 16:20:19",
         role: "Аналитик / AdOps",
-        experience: "3–5 лет",
-        top_pains: "Генерация, проверка и валидация UTM-меток и нейминга; Сбор данных из кабинетов и сведение регулярных отчетов",
-        custom_pain: "",
-        hours_per_week: 5,
-        annual_days_lost: 31,
-        stress_factor: "Опечатки в UTM-метках / ссылках / нейминге",
-        magic_button: "Авто-проверка всех UTM и ссылок перед запуском на соответствие нашему справочнику нейминга.",
-        beta_opt_in: "Интересно посмотреть на итоговую аналитику опроса",
-        telegram_contact: "Сергей (BI)"
+        grade: "Senior",
+        pains: [TIME_EATERS[2], TIME_EATERS[5], TIME_EATERS[3]],
+        top_pain: TIME_EATERS[2],
+        hours_per_week: 5.5,
+        month_hours: 24,
+        year_days: 33,
+        year_cost_rub: 396000,
+        stress_score: 4,
+        magic_button: "Валидатор файла запуска: проверяет все UTM-метки по нашему стандарту нейминга, чекает 404 ошибки и наличие счетчиков за 5 секунд.",
+        beta_opt_in: true,
+        contact: "@sergey_bi"
       },
       {
-        timestamp: "2026-12-09 09:50:11",
-        role: "Медиабайер / Трафик-менеджер",
-        experience: "До 1 года",
-        top_pains: "Сбор скриншотов креативов, проверка ссылок и посадочных перед стартом; Генерация, проверка и валидация UTM-меток и нейминга",
-        custom_pain: "",
+        timestamp: "2026-12-09 09:40:12",
+        role: "Трафик-менеджер / Баер",
+        grade: "Junior",
+        pains: [TIME_EATERS[5], TIME_EATERS[4], TIME_EATERS[2]],
+        top_pain: TIME_EATERS[5],
         hours_per_week: 6,
-        annual_days_lost: 38,
-        stress_factor: "Опечатки в UTM-метках / ссылках / нейминге",
-        magic_button: "Массовый чекер посадочных страниц из МП на 404 ошибку, редиректы и наличие счетчика Метрики.",
-        beta_opt_in: "Да, скиньте прототип первым — потыкаю и дам фидбек",
-        telegram_contact: "@kate_ads"
+        month_hours: 26,
+        year_days: 36,
+        year_cost_rub: 432000,
+        stress_score: 5,
+        magic_button: "Чек-лист пре-лонча в один клик: прогоняет все ссылки из медиаплана, проверяет редиректы и сохраняет скриншоты посадочных.",
+        beta_opt_in: false,
+        contact: ""
       },
       {
-        timestamp: "2026-12-09 11:15:30",
-        role: "Медиапланнер",
-        experience: "3–5 лет",
-        top_pains: "Сборка и пересчет медиапланов (сплиты, охваты, частоты в Excel/Sheets); Сбор данных из кабинетов и сведение регулярных отчетов",
-        custom_pain: "",
-        hours_per_week: 8,
-        annual_days_lost: 50,
-        stress_factor: "Ручной перенос цифр между таблицами и кабинетами",
-        magic_button: "Пересчет сплита при изменении бюджета клиента в один клик с сохранением охватных кривых.",
-        beta_opt_in: "Просто помог с ответами",
-        telegram_contact: ""
+        timestamp: "2026-12-09 11:05:50",
+        role: "Аккаунт-менеджер",
+        grade: "Senior",
+        pains: [TIME_EATERS[6], TIME_EATERS[3], TIME_EATERS[0]],
+        top_pain: TIME_EATERS[6],
+        hours_per_week: 7.5,
+        month_hours: 32,
+        year_days: 45,
+        year_cost_rub: 540000,
+        stress_score: 4,
+        magic_button: "Автоматическая сверка факт-расходов из кабинетов с плановыми суммами в актах перед закрытием месяца.",
+        beta_opt_in: true,
+        contact: "olga@agency.ru"
       }
     ];
 
-    // Состояние выбора пользователя
+    // =========================================================================
+    // 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+    // =========================================================================
     let selectedRole = "";
-    let selectedExperience = "";
-    let selectedPains = [];
-    let selectedStress = "";
-    let selectedBeta = BETA_OPTIONS[0];
-    let lastSubmittedPayload = null;
+    let selectedGrade = "";
+    let selectedPains = []; // Массив выбранных болей в порядке приоритета (макс. 3)
+    let selectedStressScore = 4;
+    let lastSubmittedRecord = null;
 
     // =========================================================================
-    // ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ
+    // 4. ИНИЦИАЛИЗАЦИЯ И ПРОВЕРКА ?admin=1
     // =========================================================================
     document.addEventListener("DOMContentLoaded", () => {
-      renderRolePills();
-      renderExperiencePills();
-      renderPainsList();
-      renderStressList();
-      renderMagicChips();
-      renderBetaList();
+      // Строгая проверка секретного параметра ?admin=1
+      const isAdminMode = new URLSearchParams(window.location.search).get("admin") === "1";
+      const authorBtn = document.getElementById("author-cabinet-btn");
+      if (isAdminMode && authorBtn) {
+        authorBtn.style.display = "inline-flex";
+      }
+
+      // Первичная отрисовка всех блоков формы
+      renderRoles();
+      renderGrades();
+      renderPains();
+      renderStressScale();
       updateTimeCalculator(6);
+      recalculateProgress();
 
-      // Инициализация Webhook поля в Кабинете автора
-      document.getElementById("webhook-input").value = getActiveWebhookUrl();
-
-      // По умолчанию включаем демо-данные, если локальных ответов пока нет
-      const localResponses = getLocalResponses();
-      const savedDemoPref = localStorage.getItem(LS_DEMO_PREF_KEY);
-      const useDemo = savedDemoPref !== null ? savedDemoPref === "true" : localResponses.length === 0;
-      document.getElementById("demo-data-toggle").checked = useDemo;
+      // Инициализация состояния тумблера демо-данных в админке
+      const localList = getLocalResponses();
+      const savedDemoFlag = localStorage.getItem(DEMO_TOGGLE_KEY);
+      const demoEnabled = savedDemoFlag !== null ? savedDemoFlag === "true" : localList.length === 0;
+      document.getElementById("admin-demo-toggle").checked = demoEnabled;
     });
 
-    function getActiveWebhookUrl() {
-      const override = localStorage.getItem(LS_WEBHOOK_KEY);
-      return override && override.trim() ? override.trim() : DEFAULT_WEBHOOK_URL;
-    }
-
     // =========================================================================
-    // РЕНДЕР ИНТЕРАКТИВНЫХ ЭЛЕМЕНТОВ ФОРМЫ
+    // 5. РЕНДЕР ИНТЕРАКТИВНЫХ БЛОКОВ ФОРМЫ
     // =========================================================================
-    function renderRolePills() {
-      const container = document.getElementById("role-pills");
-      container.innerHTML = ROLES.map(role => {
+    function renderRoles() {
+      const container = document.getElementById("roles-container");
+      container.innerHTML = ROLES.map((role, i) => {
         const active = selectedRole === role;
         return `
-          <button type="button" onclick="selectRole('${escapeAttr(role)}')"
+          <button type="button" onclick="selectRole(${i})"
             class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition active:scale-[0.98]
             ${active
               ? "bg-brand-600 text-white border-brand-600 shadow-xs"
@@ -670,64 +698,79 @@
       }).join("");
     }
 
-    function selectRole(role) {
-      selectedRole = role;
-      renderRolePills();
+    function selectRole(index) {
+      selectedRole = ROLES[index];
+      renderRoles();
+      recalculateProgress();
     }
 
-    function renderExperiencePills() {
-      const container = document.getElementById("exp-pills");
-      container.innerHTML = EXPERIENCES.map(exp => {
-        const active = selectedExperience === exp;
+    function renderGrades() {
+      const container = document.getElementById("grades-container");
+      container.innerHTML = GRADES.map((grade, i) => {
+        const active = selectedGrade === grade;
         return `
-          <button type="button" onclick="selectExperience('${escapeAttr(exp)}')"
-            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition active:scale-[0.98]
+          <button type="button" onclick="selectGrade(${i})"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition active:scale-[0.98]
             ${active
               ? "bg-slate-900 text-white border-slate-900 shadow-xs"
               : "bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300"}">
-            ${escapeHtml(exp)}
+            ${escapeHtml(grade)}
           </button>
         `;
       }).join("");
     }
 
-    function selectExperience(exp) {
-      selectedExperience = exp;
-      renderExperiencePills();
+    function selectGrade(index) {
+      selectedGrade = GRADES[index];
+      renderGrades();
+      recalculateProgress();
     }
 
-    function renderPainsList() {
-      const container = document.getElementById("pains-list");
-      container.innerHTML = PAINS.map((pain, idx) => {
-        const isChecked = selectedPains.includes(pain);
-        const disabled = !isChecked && selectedPains.length >= 3;
+    function renderPains() {
+      const container = document.getElementById("pains-container");
+      container.innerHTML = TIME_EATERS.map((pain, idx) => {
+        const orderIdx = selectedPains.indexOf(pain);
+        const isChecked = orderIdx !== -1;
+        const isDisabled = !isChecked && selectedPains.length >= 3;
+
+        let badgeHtml = "";
+        if (orderIdx === 0) {
+          badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-600 text-white shrink-0">Боль №1</span>`;
+        } else if (orderIdx === 1) {
+          badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-100 text-brand-700 shrink-0">#2</span>`;
+        } else if (orderIdx === 2) {
+          badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700 shrink-0">#3</span>`;
+        }
 
         return `
           <div onclick="togglePain(${idx})"
-            class="p-3.5 sm:p-4 rounded-xl border transition select-none flex items-center gap-3.5
+            class="p-3.5 sm:p-4 rounded-xl border transition select-none flex items-center justify-between gap-3
             ${isChecked
               ? "border-brand-600 bg-brand-50/60 ring-1 ring-brand-600 cursor-pointer"
-              : disabled
+              : isDisabled
                 ? "border-slate-200/70 bg-slate-50/60 opacity-50 cursor-not-allowed"
                 : "border-slate-200 bg-white hover:border-brand-300 cursor-pointer"}">
-            <div class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition
-              ${isChecked ? "bg-brand-600 border-brand-600 text-white" : "border-slate-300 bg-white"}">
-              ${isChecked ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ""}
+            <div class="flex items-center gap-3.5">
+              <div class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition
+                ${isChecked ? "bg-brand-600 border-brand-600 text-white" : "border-slate-300 bg-white"}">
+                ${isChecked ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ""}
+              </div>
+              <span class="text-xs sm:text-sm font-medium text-slate-800 leading-snug">${escapeHtml(pain)}</span>
             </div>
-            <span class="text-xs sm:text-sm font-medium text-slate-800 leading-snug">${escapeHtml(pain)}</span>
+            ${badgeHtml}
           </div>
         `;
       }).join("");
 
-      const badge = document.getElementById("pains-badge");
-      badge.textContent = `Выбрано: ${selectedPains.length} / 3`;
-      badge.className = selectedPains.length > 0
+      const counterBadge = document.getElementById("pains-counter-badge");
+      counterBadge.textContent = `Выбрано: ${selectedPains.length} / 3`;
+      counterBadge.className = selectedPains.length > 0
         ? "text-xs font-bold px-3 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100"
         : "text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600";
     }
 
     function togglePain(idx) {
-      const pain = PAINS[idx];
+      const pain = TIME_EATERS[idx];
       const existingIdx = selectedPains.indexOf(pain);
       if (existingIdx !== -1) {
         selectedPains.splice(existingIdx, 1);
@@ -738,114 +781,74 @@
         }
         selectedPains.push(pain);
       }
-      renderPainsList();
+      renderPains();
+      recalculateProgress();
     }
 
-    function renderStressList() {
-      const container = document.getElementById("stress-list");
-      container.innerHTML = STRESS_FACTORS.map((item, idx) => {
-        const active = selectedStress === item;
+    function renderStressScale() {
+      const container = document.getElementById("stress-scale-container");
+      container.innerHTML = STRESS_LEVELS.map(item => {
+        const active = selectedStressScore === item.score;
         return `
-          <div onclick="selectStress(${idx})"
-            class="p-3.5 rounded-xl border transition select-none flex items-center gap-3 cursor-pointer
+          <button type="button" onclick="selectStressScore(${item.score})"
+            class="p-3 rounded-xl border text-left transition flex flex-col justify-between gap-1.5 active:scale-[0.98]
             ${active
-              ? "border-brand-600 bg-brand-50/60 ring-1 ring-brand-600"
+              ? "border-brand-600 bg-brand-50/70 ring-1 ring-brand-600"
               : "border-slate-200 bg-white hover:border-brand-300"}">
-            <div class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0
-              ${active ? "border-4 border-brand-600 bg-white" : "border-slate-300"}">
-            </div>
-            <span class="text-xs sm:text-sm font-medium text-slate-800">${escapeHtml(item)}</span>
-          </div>
+            <div class="text-xs sm:text-sm font-extrabold ${active ? "text-brand-700" : "text-slate-900"}">${escapeHtml(item.title)}</div>
+            <div class="text-[11px] text-slate-500 leading-snug">${escapeHtml(item.desc)}</div>
+          </button>
         `;
       }).join("");
     }
 
-    function selectStress(idx) {
-      selectedStress = STRESS_FACTORS[idx];
-      renderStressList();
+    function selectStressScore(score) {
+      selectedStressScore = score;
+      renderStressScale();
+      recalculateProgress();
     }
 
-    function renderMagicChips() {
-      const container = document.getElementById("magic-chips");
-      container.innerHTML = MAGIC_CHIPS.map((chip, idx) => `
-        <button type="button" onclick="insertMagicChip(${idx})"
-          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold border border-brand-100 transition active:scale-95 text-left">
-          <span>+ ${escapeHtml(chip)}</span>
-        </button>
-      `).join("");
-    }
-
-    function insertMagicChip(idx) {
-      const text = MAGIC_CHIPS[idx];
-      const textarea = document.getElementById("magic-button-text");
-      const current = textarea.value.trim();
-      if (!current) {
-        textarea.value = text;
-      } else if (!current.includes(text)) {
-        textarea.value = current + "; " + text;
+    function toggleBetaContactField(isChecked) {
+      const wrapper = document.getElementById("beta-contact-wrapper");
+      if (isChecked) {
+        wrapper.classList.remove("hidden");
+        document.getElementById("beta-contact-input").focus();
+      } else {
+        wrapper.classList.add("hidden");
       }
-      textarea.focus();
-    }
-
-    function renderBetaList() {
-      const container = document.getElementById("beta-list");
-      container.innerHTML = BETA_OPTIONS.map((opt, idx) => {
-        const active = selectedBeta === opt;
-        return `
-          <div onclick="selectBeta(${idx})"
-            class="p-3.5 rounded-xl border transition select-none flex items-center justify-between gap-3 cursor-pointer
-            ${active
-              ? "border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600"
-              : "border-slate-200 bg-white hover:border-slate-300"}">
-            <div class="flex items-center gap-3">
-              <div class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0
-                ${active ? "border-4 border-emerald-600 bg-white" : "border-slate-300"}">
-              </div>
-              <span class="text-xs sm:text-sm font-semibold text-slate-800">${escapeHtml(opt)}</span>
-            </div>
-            ${idx === 0 ? '<span class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 shrink-0">Ранний доступ</span>' : ""}
-          </div>
-        `;
-      }).join("");
-    }
-
-    function selectBeta(idx) {
-      selectedBeta = BETA_OPTIONS[idx];
-      renderBetaList();
     }
 
     // =========================================================================
-    // КАЛЬКУЛЯТОР ПОТЕРЬ ВРЕМЕНИ
+    // 6. КАЛЬКУЛЯТОР ПОТЕРЬ ВРЕМЕНИ (ШАГ 0.5 ЧАСА)
     // =========================================================================
-    function updateTimeCalculator(val) {
-      const hours = parseInt(val, 10);
-      const slider = document.getElementById("hours-slider");
+    function updateTimeCalculator(rawVal) {
+      const hours = parseFloat(rawVal);
+      const slider = document.getElementById("routine-hours-slider");
       const pct = ((hours - 1) / 24) * 100;
       slider.style.background = `linear-gradient(to right, #4F46E5 ${pct}%, #E2E8F0 ${pct}%)`;
 
-      document.getElementById("calc-hours-display").textContent = hours;
-      document.getElementById("calc-hours-unit").textContent = `${pluralize(hours, ["час", "часа", "часов"])} / нед`;
+      const formattedHours = Number.isInteger(hours) ? hours.toString() : hours.toFixed(1);
+      document.getElementById("slider-hours-val").textContent = formattedHours;
+      document.getElementById("slider-hours-unit").textContent = `${pluralizeHours(hours)} / нед`;
 
-      const monthlyHours = Math.round(hours * 4.3);
-      const annualDaysLost = Math.round((hours * 50) / 8);
+      const monthHours = Math.round(hours * 4.33);
+      const yearHours = hours * WORK_WEEKS_PER_YEAR;
+      const yearDays = Math.round(yearHours / 8);
+      const yearCost = Math.round(yearHours * HOURLY_RATE_RUB);
 
-      document.getElementById("calc-monthly").textContent = `${monthlyHours} ч`;
-      document.getElementById("calc-annual-days").textContent = `${annualDaysLost} ${pluralize(annualDaysLost, ["день", "дня", "дней"])}`;
+      document.getElementById("calc-month-hours").textContent = `${monthHours} ч`;
+      document.getElementById("calc-year-days").textContent = `${yearDays} ${pluralizeInt(yearDays, ["день", "дня", "дней"])}`;
+      document.getElementById("calc-year-cost").textContent = `~${yearCost.toLocaleString("ru-RU")} ₽`;
 
-      let comparison = "";
-      if (hours <= 3) {
-        comparison = "Около двух рабочих недель в год уходят на копипаст";
-      } else if (hours <= 7) {
-        comparison = "Почти два полноценных рабочих отпуска в год уходят в Excel";
-      } else if (hours <= 12) {
-        comparison = "Больше двух месяцев чистого рабочего времени в год на рутину";
-      } else {
-        comparison = "Почти половина рабочей недели сгорает на механические операции";
-      }
-      document.getElementById("calc-comparison").textContent = comparison;
+      recalculateProgress();
     }
 
-    function pluralize(n, forms) {
+    function pluralizeHours(val) {
+      if (!Number.isInteger(val)) return "часа";
+      return pluralizeInt(val, ["час", "часа", "часов"]);
+    }
+
+    function pluralizeInt(n, forms) {
       const n10 = n % 10;
       const n100 = n % 100;
       if (n10 === 1 && n100 !== 11) return forms[0];
@@ -853,130 +856,170 @@
       return forms[2];
     }
 
+    function recalculateProgress() {
+      let score = 15;
+      if (selectedRole) score += 20;
+      if (selectedGrade) score += 10;
+      if (selectedPains.length > 0) score += 25;
+      if (selectedStressScore) score += 10;
+      if (document.getElementById("magic-button-input").value.trim().length > 2) score += 15;
+      if (document.getElementById("beta-opt-in-checkbox").checked || document.getElementById("beta-contact-input").value.trim().length > 0) {
+        score += 5;
+      }
+      const clamped = Math.min(100, score);
+      document.getElementById("top-progress-bar").style.width = `${clamped}%`;
+      document.getElementById("header-progress-label").textContent = `Готовность: ${clamped}%`;
+    }
+
     // =========================================================================
-    // ФОРМАТИРОВАНИЕ ДАТЫ И ОТПРАВКА В GOOGLE APPS SCRIPT
+    // 7. ОТПРАВКА ДАННЫХ НА WEBHOOK_URL И В LOCALSTORAGE
     // =========================================================================
     function formatTimestamp(date) {
       const pad = n => String(n).padStart(2, "0");
       return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
     }
 
-    async function postToWebhook(flatPayload) {
-      const url = getActiveWebhookUrl();
-      await fetch(url, {
+    async function sendToWebhook(payload) {
+      // Отправка строго по требованиям: POST, mode: 'no-cors', text/plain;charset=utf-8
+      return fetch(WEBHOOK_URL, {
         method: "POST",
         mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(flatPayload)
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(payload)
       });
     }
 
-    async function handleSurveySubmit(event) {
+    async function handleFormSubmit(event) {
       event.preventDefault();
-      const banner = document.getElementById("validation-banner");
-      const customPain = document.getElementById("custom-pain-input").value.trim();
+      const validationAlert = document.getElementById("form-validation-alert");
 
-      if (!selectedRole || (selectedPains.length === 0 && !customPain)) {
-        banner.classList.remove("hidden");
-        banner.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (!selectedRole || selectedPains.length === 0) {
+        validationAlert.classList.remove("hidden");
+        validationAlert.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
-      banner.classList.add("hidden");
+      validationAlert.classList.add("hidden");
 
-      const hours = parseInt(document.getElementById("hours-slider").value, 10);
-      const annualDaysLost = Math.round((hours * 50) / 8);
+      const hours = parseFloat(document.getElementById("routine-hours-slider").value);
+      const monthHours = Math.round(hours * 4.33);
+      const yearHours = hours * WORK_WEEKS_PER_YEAR;
+      const yearDays = Math.round(yearHours / 8);
+      const yearCost = Math.round(yearHours * HOURLY_RATE_RUB);
+      const magicButton = document.getElementById("magic-button-input").value.trim();
+      const betaOptIn = document.getElementById("beta-opt-in-checkbox").checked;
+      const contact = document.getElementById("beta-contact-input").value.trim();
 
-      // Плоский объект строго из строк и чисел для корректной записи в Google Таблицу
-      const flatPayload = {
+      // Плоский payload для удобной записи в колонки Google Таблицы
+      const payload = {
         timestamp: formatTimestamp(new Date()),
         role: selectedRole,
-        experience: selectedExperience || "Не указан",
-        top_pains: selectedPains.join("; "),
-        custom_pain: customPain,
+        grade: selectedGrade || "Не указан",
+        top_pain: selectedPains[0],
+        selected_pains: selectedPains.join("; "),
         hours_per_week: hours,
-        annual_days_lost: annualDaysLost,
-        stress_factor: selectedStress || "Не указан",
-        magic_button: document.getElementById("magic-button-text").value.trim(),
-        beta_opt_in: selectedBeta,
-        telegram_contact: document.getElementById("telegram-contact").value.trim()
+        month_hours: monthHours,
+        year_days: yearDays,
+        year_cost_rub: yearCost,
+        stress_score: selectedStressScore,
+        magic_button: magicButton,
+        beta_opt_in: betaOptIn ? "Да" : "Нет",
+        contact: contact
       };
 
-      // Состояние загрузки кнопки
-      const submitBtn = document.getElementById("submit-btn");
-      const btnText = document.getElementById("submit-btn-text");
-      const btnIcon = document.getElementById("submit-btn-icon");
+      // Внутренний объект для локального хранения и аналитики
+      const localRecord = {
+        ...payload,
+        pains: [...selectedPains],
+        beta_opt_in: betaOptIn
+      };
+
+      // Блокируем кнопку на время отправки
+      const btn = document.getElementById("submit-survey-btn");
+      const btnLabel = document.getElementById("submit-btn-label");
+      const btnArrow = document.getElementById("submit-btn-arrow");
       const btnSpinner = document.getElementById("submit-btn-spinner");
 
-      submitBtn.disabled = true;
-      submitBtn.classList.add("opacity-85", "cursor-wait");
-      btnText.textContent = "Записываем в Google Таблицу...";
-      btnIcon.classList.add("hidden");
+      btn.disabled = true;
+      btn.classList.add("opacity-85", "cursor-wait");
+      btnLabel.textContent = "Отправляем ответы...";
+      btnArrow.classList.add("hidden");
       btnSpinner.classList.remove("hidden");
 
       try {
-        await postToWebhook(flatPayload);
+        await sendToWebhook(payload);
       } catch (err) {
-        console.error("Ошибка при отправке в webhook:", err);
+        console.error("Ошибка отправки на WEBHOOK_URL:", err);
       }
 
-      // Сохраняем локальную копию на устройстве
-      const localList = getLocalResponses();
-      localList.unshift(flatPayload);
-      localStorage.setItem(LS_RESPONSES_KEY, JSON.stringify(localList));
-      lastSubmittedPayload = flatPayload;
+      // Дублируем запись в localStorage
+      const existing = getLocalResponses();
+      existing.unshift(localRecord);
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(existing));
+      lastSubmittedRecord = localRecord;
 
-      // Возвращаем кнопку в исходное состояние
-      submitBtn.disabled = false;
-      submitBtn.classList.remove("opacity-85", "cursor-wait");
-      btnText.textContent = "Отправить ответы";
-      btnIcon.classList.remove("hidden");
+      // Разблокируем кнопку
+      btn.disabled = false;
+      btn.classList.remove("opacity-85", "cursor-wait");
+      btnLabel.textContent = "Отправить ответы";
+      btnArrow.classList.remove("hidden");
       btnSpinner.classList.add("hidden");
 
-      showThankYouView(flatPayload);
+      showThankYouScreen(localRecord);
     }
 
-    function showThankYouView(payload) {
+    function showThankYouScreen(record) {
+      document.getElementById("hero-section").classList.add("hidden");
       document.getElementById("survey-form").classList.add("hidden");
-      const tyView = document.getElementById("thank-you-view");
-      tyView.classList.remove("hidden");
 
-      const annualHours = payload.hours_per_week * 50;
-      const summaryCard = document.getElementById("ty-summary-card");
-      summaryCard.innerHTML = `
+      const tySection = document.getElementById("thank-you-section");
+      tySection.classList.remove("hidden");
+
+      document.getElementById("top-progress-bar").style.width = "100%";
+      document.getElementById("header-progress-label").textContent = "Готово: 100%";
+
+      const summaryEl = document.getElementById("thank-you-summary");
+      summaryEl.innerHTML = `
         <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Твоя сводка</span>
-          <span class="text-xs font-bold px-2.5 py-0.5 rounded-md bg-brand-100 text-brand-700">${escapeHtml(payload.role)}</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Резюме анкеты</span>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-md bg-brand-100 text-brand-700">${escapeHtml(record.role)} • ${escapeHtml(record.grade)}</span>
         </div>
-        <div class="grid grid-cols-2 gap-3 pt-1">
+        <div>
+          <div class="text-xs text-slate-500">Боль №1:</div>
+          <div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(record.top_pain)}</div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/70">
           <div>
-            <div class="text-xs text-slate-500">Рутина в год:</div>
-            <div class="text-lg font-extrabold text-brand-600">~${annualHours} часов</div>
+            <div class="text-[11px] text-slate-400">В неделю</div>
+            <div class="font-bold text-brand-600">${record.hours_per_week} ч</div>
           </div>
           <div>
-            <div class="text-xs text-slate-500">В рабочих днях:</div>
-            <div class="text-lg font-extrabold text-emerald-600">${payload.annual_days_lost} дн.</div>
+            <div class="text-[11px] text-slate-400">Дней в год</div>
+            <div class="font-bold text-emerald-600">${record.year_days} дн.</div>
           </div>
-        </div>
-        <div class="pt-2 border-t border-slate-200/70">
-          <div class="text-xs text-slate-500 mb-1">Главные боли:</div>
-          <div class="text-xs sm:text-sm font-semibold text-slate-800">${escapeHtml(payload.top_pains || payload.custom_pain)}</div>
+          <div>
+            <div class="text-[11px] text-slate-400">Стресс</div>
+            <div class="font-bold text-slate-800">${record.stress_score} / 5</div>
+          </div>
         </div>
       `;
 
-      tyView.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function copyBackupTelegramText() {
-      if (!lastSubmittedPayload) return;
-      const p = lastSubmittedPayload;
+    function copyTelegramSummary() {
+      if (!lastSubmittedRecord) return;
+      const r = lastSubmittedRecord;
       const text = [
         `📊 AdOps Pulse — Мой ответ по рутине`,
-        `• Роль: ${p.role} (${p.experience})`,
-        `• Главные боли: ${[p.top_pains, p.custom_pain].filter(Boolean).join("; ")}`,
-        `• Затраты времени: ${p.hours_per_week} ч/нед (~${p.annual_days_lost} раб. дней в год)`,
-        `• Источник стресса: ${p.stress_factor}`,
-        p.magic_button ? `• Волшебная кнопка: ${p.magic_button}` : "",
-        `• Бета-тест: ${p.beta_opt_in} ${p.telegram_contact ? `(${p.telegram_contact})` : ""}`
+        `• Роль: ${r.role} (${r.grade})`,
+        `• Боль №1: ${r.top_pain}`,
+        r.pains.length > 1 ? `• Также отнимает время: ${r.pains.slice(1).join("; ")}` : "",
+        `• Потери времени: ${r.hours_per_week} ч/нед (~${r.year_days} раб. дней / ~${r.year_cost_rub.toLocaleString("ru-RU")} ₽ в год)`,
+        `• Критичность ошибки: ${r.stress_score} из 5`,
+        r.magic_button ? `• Волшебная кнопка: ${r.magic_button}` : "",
+        r.beta_opt_in ? `• Бета-тест MVP: Да ${r.contact ? `(${r.contact})` : ""}` : ""
       ].filter(Boolean).join("\n");
 
       const textarea = document.createElement("textarea");
@@ -987,251 +1030,251 @@
       textarea.select();
       try {
         document.execCommand("copy");
-        showToast("Сводка скопирована в буфер обмена!");
+        showToast("Текст ответа скопирован для Telegram!");
       } catch {
         showToast("Не удалось скопировать текст", "info");
       }
       document.body.removeChild(textarea);
     }
 
-    function resetFormForNewResponse() {
+    function resetSurveyForm() {
       document.getElementById("survey-form").reset();
       selectedRole = "";
-      selectedExperience = "";
+      selectedGrade = "";
       selectedPains = [];
-      selectedStress = "";
-      selectedBeta = BETA_OPTIONS[0];
+      selectedStressScore = 4;
 
-      renderRolePills();
-      renderExperiencePills();
-      renderPainsList();
-      renderStressList();
-      renderBetaList();
+      renderRoles();
+      renderGrades();
+      renderPains();
+      renderStressScale();
       updateTimeCalculator(6);
+      toggleBetaContactField(false);
+      recalculateProgress();
 
-      document.getElementById("thank-you-view").classList.add("hidden");
+      document.getElementById("thank-you-section").classList.add("hidden");
+      document.getElementById("hero-section").classList.remove("hidden");
       document.getElementById("survey-form").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function resetToSurveyView() {
+      closeAuthorModal();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     // =========================================================================
-    // КАБИНЕТ АВТОРА (AUTHOR DASHBOARD)
+    // 8. КАБИНЕТ АВТОРА (ДОСТУПЕН ТОЛЬКО ПРИ ?admin=1)
     // =========================================================================
     function getLocalResponses() {
       try {
-        return JSON.parse(localStorage.getItem(LS_RESPONSES_KEY)) || [];
+        return JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || [];
       } catch {
         return [];
       }
     }
 
-    function switchView(view) {
-      const surveyView = document.getElementById("survey-view");
-      const authorView = document.getElementById("author-view");
-      const backBtn = document.getElementById("nav-back-btn");
-      const authorBtn = document.getElementById("nav-author-btn");
+    function openAuthorModal() {
+      document.getElementById("author-modal").classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+      renderAuthorAnalytics();
+    }
 
-      if (view === "author") {
-        surveyView.classList.add("hidden");
-        authorView.classList.remove("hidden");
-        backBtn.classList.remove("hidden");
-        authorBtn.classList.add("bg-brand-50", "text-brand-700", "border-brand-200");
-        renderAuthorDashboard();
-      } else {
-        authorView.classList.add("hidden");
-        surveyView.classList.remove("hidden");
-        backBtn.classList.add("hidden");
-        authorBtn.classList.remove("bg-brand-50", "text-brand-700", "border-brand-200");
+    function closeAuthorModal() {
+      document.getElementById("author-modal").classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    function toggleAdminDemo(checked) {
+      localStorage.setItem(DEMO_TOGGLE_KEY, checked ? "true" : "false");
+      renderAuthorAnalytics();
+    }
+
+    function getActiveAdminDataset() {
+      const useDemo = document.getElementById("admin-demo-toggle").checked;
+      const local = getLocalResponses();
+      return useDemo ? [...local, ...DEMO_RESPONSES] : local;
+    }
+
+    function renderAuthorAnalytics() {
+      const data = getActiveAdminDataset();
+      const useDemo = document.getElementById("admin-demo-toggle").checked;
+      const total = data.length;
+
+      document.getElementById("kpi-total-responses").textContent = total;
+      document.getElementById("kpi-source-caption").textContent = useDemo
+        ? `Локальных: ${getLocalResponses().length} + Демо: 8`
+        : "Только локальные ответы";
+
+      if (total === 0) {
+        document.getElementById("kpi-avg-weekly-hours").textContent = "0 ч/нед";
+        document.getElementById("kpi-total-year-days").textContent = "0 дн.";
+        document.getElementById("kpi-beta-testers").textContent = "0 чел.";
+        document.getElementById("admin-pains-ranking").innerHTML =
+          `<p class="text-sm text-slate-400 py-6 text-center">На этом устройстве пока нет ответов. Включите тумблер «Демо-данные (8 коллег)» сверху для предпросмотра.</p>`;
+        document.getElementById("admin-magic-ideas").innerHTML =
+          `<p class="text-sm text-slate-400 py-4 text-center">Пока нет идей.</p>`;
+        document.getElementById("admin-beta-contacts").innerHTML =
+          `<p class="text-sm text-slate-400 py-4 text-center">Пока нет контактов.</p>`;
+        return;
       }
-      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      const sumWeeklyHours = data.reduce((acc, r) => acc + (Number(r.hours_per_week) || 0), 0);
+      const avgWeeklyHours = (sumWeeklyHours / total).toFixed(1).replace(".0", "");
+      const sumYearDays = data.reduce((acc, r) => acc + (Number(r.year_days) || 0), 0);
+      const betaList = data.filter(r => r.beta_opt_in === true || r.beta_opt_in === "Да");
+
+      document.getElementById("kpi-avg-weekly-hours").textContent = `${avgWeeklyHours} ч/нед`;
+      document.getElementById("kpi-total-year-days").textContent = `${sumYearDays} дн.`;
+      document.getElementById("kpi-beta-testers").textContent = `${betaList.length} чел.`;
+
+      // Расчет взвешенного индекса болей (Боль №1 = 1.5 балла, остальные выбранные = 1.0 балл)
+      const painMetrics = {};
+      TIME_EATERS.forEach(p => {
+        painMetrics[p] = { mentions: 0, weightedScore: 0 };
+      });
+
+      data.forEach(row => {
+        const list = Array.isArray(row.pains)
+          ? row.pains
+          : String(row.selected_pains || "").split("; ").filter(Boolean);
+
+        list.forEach((pain, idx) => {
+          if (!painMetrics[pain]) painMetrics[pain] = { mentions: 0, weightedScore: 0 };
+          painMetrics[pain].mentions += 1;
+          painMetrics[pain].weightedScore += idx === 0 ? 1.5 : 1.0;
+        });
+      });
+
+      const maxWeight = Math.max(...Object.values(painMetrics).map(m => m.weightedScore), 1);
+      const sortedPains = Object.entries(painMetrics)
+        .filter(([, m]) => m.mentions > 0)
+        .sort((a, b) => b[1].weightedScore - a[1].weightedScore || b[1].mentions - a[1].mentions);
+
+      document.getElementById("admin-pains-ranking").innerHTML = sortedPains.map(([pain, m], idx) => {
+        const mentionPct = Math.round((m.mentions / total) * 100);
+        const indexPct = Math.round((m.weightedScore / maxWeight) * 100);
+        const barColor = idx === 0 ? "bg-brand-600" : idx === 1 ? "bg-brand-500" : "bg-emerald-500";
+
+        return `
+          <div class="space-y-1.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs sm:text-sm">
+              <span class="font-semibold text-slate-800">${escapeHtml(pain)}</span>
+              <span class="font-bold text-slate-700 shrink-0">
+                ${mentionPct}% выборки <span class="text-slate-400 font-normal">(индекс: ${m.weightedScore.toFixed(1)})</span>
+              </span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${indexPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Список идей из «Волшебной кнопки»
+      const ideas = data.filter(r => r.magic_button && r.magic_button.trim().length > 0);
+      document.getElementById("admin-magic-ideas").innerHTML = ideas.length
+        ? ideas.map(r => `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">${escapeHtml(r.role)} • ${escapeHtml(r.grade)}</span>
+                <span class="text-xs text-slate-400">${r.hours_per_week} ч/нед</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">«${escapeHtml(r.magic_button)}»</p>
+            </div>
+          `).join("")
+        : `<p class="text-sm text-slate-400 py-4 text-center">Пока нет заполненных идей.</p>`;
+
+      // Список бета-тестеров
+      document.getElementById("admin-beta-contacts").innerHTML = betaList.length
+        ? betaList.map(r => `
+            <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200/80 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-slate-900">${escapeHtml(r.contact || "Анонимный бета-тестер")}</div>
+                <div class="text-xs text-slate-500">${escapeHtml(r.role)} (${escapeHtml(r.grade)})</div>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 shrink-0">Готов к тесту</span>
+            </div>
+          `).join("")
+        : `<p class="text-sm text-slate-400 py-4 text-center">Пока нет заявок на бета-тест.</p>`;
     }
 
-    function handleDemoToggle(checked) {
-      localStorage.setItem(LS_DEMO_PREF_KEY, checked ? "true" : "false");
-      renderAuthorDashboard();
-    }
-
-    function saveCustomWebhook(val) {
-      const trimmed = val.trim();
-      if (!trimmed || trimmed === DEFAULT_WEBHOOK_URL) {
-        localStorage.removeItem(LS_WEBHOOK_KEY);
-      } else {
-        localStorage.setItem(LS_WEBHOOK_KEY, trimmed);
-      }
-      showToast("URL вебхука обновлен");
-    }
-
-    function resetWebhookToDefault() {
-      localStorage.removeItem(LS_WEBHOOK_KEY);
-      document.getElementById("webhook-input").value = DEFAULT_WEBHOOK_URL;
-      showToast("Восстановлен вшитый URL вебхука");
-    }
-
-    async function sendTestWebhookRow() {
-      const btn = document.getElementById("test-webhook-btn");
+    async function sendTestRowToWebhook() {
+      const btn = document.getElementById("webhook-test-btn");
+      const statusEl = document.getElementById("webhook-test-status");
       const origHtml = btn.innerHTML;
+
       btn.disabled = true;
-      btn.textContent = "Отправка теста...";
+      btn.textContent = "Отправляем тест...";
 
       const testPayload = {
         timestamp: formatTimestamp(new Date()),
-        role: "ТЕСТ ПОДКЛЮЧЕНИЯ (Автор)",
-        experience: "3–5 лет",
-        top_pains: "Сборка и пересчет медиапланов (сплиты, охваты, частоты в Excel/Sheets)",
-        custom_pain: "Тестовая проверка записи из AdOps Pulse",
+        role: "ТЕСТ СВЯЗИ (Автор)",
+        grade: "Senior",
+        top_pain: TIME_EATERS[0],
+        selected_pains: `${TIME_EATERS[0]}; ${TIME_EATERS[2]}`,
         hours_per_week: 5,
-        annual_days_lost: 31,
-        stress_factor: "Проверка интеграции Google Sheets",
-        magic_button: "Тестовая строка — связь с таблицей работает!",
-        beta_opt_in: "Тест",
-        telegram_contact: "@author_test"
+        month_hours: 22,
+        year_days: 30,
+        year_cost_rub: 360000,
+        stress_score: 5,
+        magic_button: "Тестовая проверка связи из Кабинета автора AdOps Pulse",
+        beta_opt_in: "Да",
+        contact: "@author_test"
       };
 
       try {
-        await postToWebhook(testPayload);
-        document.getElementById("webhook-status-note").innerHTML =
-          `<span class="text-emerald-600 font-semibold">✓ Тестовый запрос отправлен (${testPayload.timestamp}). Проверьте новую строку в вашей Google Таблице!</span>`;
-        showToast("Тестовая строка отправлена в Google Таблицу!");
+        await sendToWebhook(testPayload);
+        statusEl.innerHTML = `<span class="text-emerald-600 font-semibold">✓ Тестовая строка отправлена (${testPayload.timestamp})! Проверьте Google Таблицу.</span>`;
+        showToast("Тестовая строка отправлена на WEBHOOK_URL!");
       } catch (err) {
-        showToast("Ошибка отправки тестового запроса", "info");
+        statusEl.innerHTML = `<span class="text-rose-600 font-semibold">Ошибка отправки запроса. Проверьте права доступа веб-приложения.</span>`;
+        showToast("Ошибка при отправке теста", "info");
       } finally {
         btn.disabled = false;
         btn.innerHTML = origHtml;
       }
     }
 
-    function getDashboardDataset() {
-      const useDemo = document.getElementById("demo-data-toggle").checked;
-      const local = getLocalResponses();
-      return useDemo ? [...local, ...DEMO_RESPONSES] : local;
-    }
-
-    function renderAuthorDashboard() {
-      const data = getDashboardDataset();
-      const useDemo = document.getElementById("demo-data-toggle").checked;
-      const total = data.length;
-
-      document.getElementById("dash-kpi-total").textContent = total;
-      document.getElementById("dash-kpi-source").textContent = useDemo
-        ? `Локальных: ${getLocalResponses().length} + Демо: 8`
-        : "Только локальные ответы";
-
-      if (total === 0) {
-        document.getElementById("dash-kpi-avg-hours").textContent = "0 ч/нед";
-        document.getElementById("dash-kpi-days").textContent = "0 дн/год";
-        document.getElementById("dash-kpi-beta").textContent = "0 чел.";
-        document.getElementById("dash-pains-chart").innerHTML =
-          `<p class="text-sm text-slate-400 py-6 text-center">На этом устройстве пока нет ответов. Включите «Демо-данные» сверху или пройдите опрос.</p>`;
-        document.getElementById("dash-magic-list").innerHTML =
-          `<p class="text-sm text-slate-400 py-4 text-center">Пока нет записей.</p>`;
-        document.getElementById("dash-beta-list").innerHTML =
-          `<p class="text-sm text-slate-400 py-4 text-center">Пока нет контактов.</p>`;
+    function exportDashboardCSV() {
+      const data = getActiveAdminDataset();
+      if (!data.length) {
+        showToast("Нет данных для выгрузки", "info");
         return;
       }
 
-      const sumHours = data.reduce((acc, r) => acc + (Number(r.hours_per_week) || 0), 0);
-      const avgHours = (sumHours / total).toFixed(1).replace(".0", "");
-      const sumDays = data.reduce((acc, r) => acc + (Number(r.annual_days_lost) || 0), 0);
-      const betaTesters = data.filter(r => r.beta_opt_in && r.beta_opt_in.startsWith("Да"));
+      const headers = [
+        "timestamp", "role", "grade", "top_pain", "selected_pains",
+        "hours_per_week", "month_hours", "year_days", "year_cost_rub",
+        "stress_score", "magic_button", "beta_opt_in", "contact"
+      ];
 
-      document.getElementById("dash-kpi-avg-hours").textContent = `${avgHours} ч/нед`;
-      document.getElementById("dash-kpi-days").textContent = `${sumDays} дн/год`;
-      document.getElementById("dash-kpi-beta").textContent = `${betaTesters.length} чел.`;
-
-      // Агрегация болей по голосам и часам
-      const painStats = {};
-      PAINS.forEach(p => { painStats[p] = { votes: 0, hours: 0 }; });
-
-      data.forEach(row => {
-        const list = (row.top_pains || "").split("; ").filter(Boolean);
-        const h = Number(row.hours_per_week) || 0;
-        list.forEach(pain => {
-          if (!painStats[pain]) painStats[pain] = { votes: 0, hours: 0 };
-          painStats[pain].votes += 1;
-          painStats[pain].hours += h;
-        });
+      const csvRows = data.map(row => {
+        const painsStr = Array.isArray(row.pains) ? row.pains.join("; ") : (row.selected_pains || "");
+        const normalized = {
+          ...row,
+          selected_pains: painsStr,
+          beta_opt_in: typeof row.beta_opt_in === "boolean" ? (row.beta_opt_in ? "Да" : "Нет") : row.beta_opt_in
+        };
+        return headers.map(h => `"${String(normalized[h] ?? "").replace(/"/g, '""')}"`).join(";");
       });
 
-      const sortedPains = Object.entries(painStats)
-        .filter(([, stat]) => stat.votes > 0)
-        .sort((a, b) => b[1].votes - a[1].votes || b[1].hours - a[1].hours);
-
-      document.getElementById("dash-pains-chart").innerHTML = sortedPains.map(([pain, stat], idx) => {
-        const pct = Math.round((stat.votes / total) * 100);
-        const barColor = idx === 0 ? "bg-brand-600" : idx === 1 ? "bg-brand-500" : "bg-emerald-500";
-        return `
-          <div class="space-y-1.5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs sm:text-sm">
-              <span class="font-semibold text-slate-800">${escapeHtml(pain)}</span>
-              <span class="font-bold text-slate-700 shrink-0">
-                ${pct}% <span class="text-slate-400 font-normal">(${stat.votes} гол. • ${stat.hours} ч/нед суммарно)</span>
-              </span>
-            </div>
-            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      // Список идей Волшебной кнопки
-      const magicEntries = data.filter(r => r.magic_button && r.magic_button.trim().length > 0);
-      document.getElementById("dash-magic-list").innerHTML = magicEntries.length
-        ? magicEntries.map(r => `
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">${escapeHtml(r.role)}</span>
-                <span class="text-xs text-slate-400">${r.hours_per_week} ч/нед</span>
-              </div>
-              <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">«${escapeHtml(r.magic_button)}»</p>
-            </div>
-          `).join("")
-        : `<p class="text-sm text-slate-400 py-4 text-center">Нет заполненных идей.</p>`;
-
-      // Список бета-тестеров
-      document.getElementById("dash-beta-list").innerHTML = betaTesters.length
-        ? betaTesters.map(r => `
-            <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200/80 flex items-center justify-between gap-2">
-              <div>
-                <div class="text-sm font-bold text-slate-900">${escapeHtml(r.telegram_contact || "Контакт не указан")}</div>
-                <div class="text-xs text-slate-500">${escapeHtml(r.role)} • ${escapeHtml(r.experience)}</div>
-              </div>
-              <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 shrink-0">MVP тест</span>
-            </div>
-          `).join("")
-        : `<p class="text-sm text-slate-400 py-4 text-center">Пока нет заявок на бета-тест.</p>`;
-    }
-
-    function downloadCSV() {
-      const data = getDashboardDataset();
-      if (!data.length) {
-        showToast("Нет данных для экспорта", "info");
-        return;
-      }
-      const keys = [
-        "timestamp", "role", "experience", "top_pains", "custom_pain",
-        "hours_per_week", "annual_days_lost", "stress_factor",
-        "magic_button", "beta_opt_in", "telegram_contact"
-      ];
-      const csv = "\uFEFF" + [
-        keys.join(";"),
-        ...data.map(row => keys.map(k => `"${String(row[k] ?? "").replace(/"/g, '""')}"`).join(";"))
-      ].join("\n");
-
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const csvContent = "\uFEFF" + [headers.join(";"), ...csvRows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `adops_pulse_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `adops_pulse_export_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+
       showToast("CSV-файл скачан!");
     }
 
     // =========================================================================
-    // УТИЛИТЫ
+    // 9. ВСПОМОГАТЕЛЬНЫЕ УТИЛИТЫ
     // =========================================================================
     let toastTimer;
     function showToast(msg, type = "success") {
@@ -1242,7 +1285,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.add("translate-y-24", "opacity-0");
-      }, 3200);
+      }, 3000);
     }
 
     function escapeHtml(str) {
@@ -1252,10 +1295,6 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
-    }
-
-    function escapeAttr(str) {
-      return String(str).replace(/'/g, "\\'");
     }
   </script>
 </body>
